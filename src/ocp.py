@@ -2,14 +2,14 @@
 
 Two independent methods:
   * indirect: forward-backward sweep on the conditions of Theorem 1, with bisection on
-    lambda(T) when the sales target x(T) >= N/2 binds;
+    lambda(T) when the sales target x(T) >= eta*N binds;
   * direct: piecewise-constant price, RK4 state integration, SLSQP with the target as a
     constraint, from three starting points.
 """
 import numpy as np
 from scipy.optimize import minimize
 
-from model import g, dg, switching_rule
+from model import g, dg, switching_rule, target
 
 
 # ---------------------------------------------------------------- simulation helpers
@@ -50,7 +50,7 @@ def simulate(u, p, n=None):
 
 
 def costate(u, x, lamT, p):
-    """Integrate the adjoint equation (12) backward with Heun's method (second order)."""
+    """Integrate the adjoint equation (13) backward with Heun's method (second order)."""
     n = len(u) - 1
     dt = p.T / n
     lam = np.empty(n + 1)
@@ -85,23 +85,23 @@ def sweep(p, lamT=0.0, n=1200, relax=0.5, tol=1e-7, maxit=2000, u_init=None):
 
 
 def solve_indirect(p, n=1200, bisect_steps=60):
-    """Indirect method. Solves with lambda(T)=0; if x(T) < N/2, finds lambda(T) > 0 by
-    bisection so that x(T) = N/2 (transversality condition (13))."""
+    """Indirect method. Solves with lambda(T)=0; if x(T) < eta*N, finds lambda(T) > 0 by
+    bisection so that x(T) = eta*N (transversality condition (14))."""
     sol = sweep(p, 0.0, n)
-    target = p.N / 2
-    if sol["x"][-1] >= target:
+    tgt = target(p)
+    if sol["x"][-1] >= tgt:
         sol["binds"] = False
         return sol
     lo, hi = 0.0, 1.0 / p.gamma + p.C - p.Pmin + 1.0
     # make sure hi is large enough (u = Pmin everywhere is feasible when T >= T(Pmin))
-    while sweep(p, hi, n)["x"][-1] < target:
+    while sweep(p, hi, n)["x"][-1] < tgt:
         hi *= 2
     u_warm = sol["u"]
     for _ in range(bisect_steps):
         mid = 0.5 * (lo + hi)
         s = sweep(p, mid, n, u_init=u_warm)
         u_warm = s["u"]
-        if s["x"][-1] < target:
+        if s["x"][-1] < tgt:
             lo = mid
         else:
             hi = mid
@@ -134,7 +134,7 @@ def _run_batch(V, p, sub):
 
 def solve_direct(p, m=120, sub=10, h=1e-3):
     """Direct method: price piecewise constant on m intervals, RK4 with `sub` steps per
-    interval, SLSQP with x(T) >= N/2 as a constraint, from three starting points
+    interval, SLSQP with x(T) >= eta*N as a constraint, from three starting points
     (u = Pmin, u = Pmax, midpoint). Gradients by central differences. Returns the best run."""
     scale = 1e5
     cache = {}
@@ -151,7 +151,7 @@ def solve_direct(p, m=120, sub=10, h=1e-3):
         return cache[key]
 
     cons = [{"type": "ineq",
-             "fun": lambda v: (evalgrad(v)[1] - p.N / 2) / p.N,
+             "fun": lambda v: (evalgrad(v)[1] - target(p)) / p.N,
              "jac": lambda v: evalgrad(v)[3] / p.N}]
     best = None
     for v0 in (p.Pmin, p.Pmax, 0.5 * (p.Pmin + p.Pmax)):
@@ -167,8 +167,65 @@ def solve_direct(p, m=120, sub=10, h=1e-3):
 
 
 # ---------------------------------------------------------------- reading a solution
+def phases(sol, p, eps=1e-6):
+    """Split an optimal price path into its regimes (Theorem 1 / Theorem 3).
+
+    Returns a list of (label, start, end) with label 'floor', 'rising', 'ceiling' or
+    'falling'. Boundaries are located on the grid (resolution T/n)."""
+    t, u = sol["t"], sol["u"]
+    lab = np.where(u <= p.Pmin + eps, "floor", np.where(u >= p.Pmax - eps, "ceiling", "interior"))
+    segs, start = [], 0
+    for k in range(1, len(u) + 1):
+        if k == len(u) or lab[k] != lab[start]:
+            name = str(lab[start])
+            if name == "interior":
+                # an interior arc rises up to its peak and falls after it (Theorem 3)
+                j = start + int(np.argmax(u[start:k]))
+                if u[j] > u[start] + eps:
+                    segs.append(("rising", float(t[start]), float(t[j])))
+                if u[j] > u[k - 1] + eps:
+                    segs.append(("falling", float(t[j]), float(t[k - 1])))
+                if u[j] <= u[start] + eps and u[j] <= u[k - 1] + eps:
+                    segs.append(("rising", float(t[start]), float(t[k - 1])))
+            else:
+                segs.append((name, float(t[start]), float(t[k - 1])))
+            start = k
+    # merge boundaries: phase j ends where phase j+1 starts
+    return [(n, a, segs[j + 1][1] if j + 1 < len(segs) else b) for j, (n, a, b) in enumerate(segs)]
+
+
+def phase_string(sol, p, unit="q"):
+    names = {"floor": "Pmin", "rising": "rising", "ceiling": "Pmax", "falling": "falling"}
+    parts = [f"{names[n]} {a:.1f}-{b:.1f}" for n, a, b in phases(sol, p)]
+    return "; ".join(parts)
+
+
+def inflection_time(sol, p):
+    """Time at which the optimal sales path crosses the Bass inflection level
+    x_I = N (beta - alpha) / (2 beta) (t_hat of Theorem 3); None if it does not."""
+    xI = p.N * (p.beta - p.alpha) / (2 * p.beta)
+    x, t = sol["x"], sol["t"]
+    if x[0] >= xI:
+        return 0.0
+    k = np.where(x >= xI)[0]
+    if len(k) == 0:
+        return None
+    k = k[0]
+    return float(t[k - 1] + (t[k] - t[k - 1]) * (xI - x[k - 1]) / (x[k] - x[k - 1]))
+
+
+def check_unimodal(sol, p, tol=1e-6):
+    """Numerical check of Theorem 3: u nondecreasing before t_hat, nonincreasing after."""
+    th = inflection_time(sol, p)
+    th = p.T if th is None else th
+    t, u = sol["t"], sol["u"]
+    du = np.diff(u)
+    before, after = t[1:] <= th, t[:-1] >= th   # the grid step containing t_hat is not tested
+    return bool(np.all(du[before] >= -tol) and np.all(du[after] <= tol))
+
+
 def switching_times(sol, p):
-    """Switching times read from the costate, as in Theorem 1 (eq. (14)).
+    """Switching times read from the costate, as in Theorem 1 (eq. (15)).
 
     tau1: last time lambda is at or above 1/gamma + C - Pmin (the price leaves the floor);
     tau2: first time lambda is at or below 1/gamma + C - Pmax (the price reaches the

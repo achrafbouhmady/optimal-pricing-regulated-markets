@@ -1,0 +1,7 @@
+eta,T_eta(Pmin),T_eta(Pmax),profit_usd_bn,profit_cost_of_target,x_T,lambda_T,phases_quarters,peak_price,final_price,best_constant_price,gain_over_constant,t_hat,unimodal_check
+0.40,26.3,33.9,963.4,0.0%,984.7,0,Pmin 0.0-4.3; rising 4.3-8.6; Pmax 8.6-34.0,1500,1500,1500,1.5%,-,True
+0.45,28.5,36.7,958.8,0.5%,1022.0,248,Pmin 0.0-7.3; rising 7.3-12.0; Pmax 12.0-34.0,1500,1500,1318,7.6%,-,True
+0.50,30.7,39.5,882.5,8.4%,1135.5,1096,Pmin 0.0-16.0; rising 16.0-24.0; Pmax 24.0-34.0,1500,1500,1143,9.6%,32.6,True
+0.52,31.6,40.6,826.4,14.2%,1180.9,1347,Pmin 0.0-18.3; rising 18.3-31.5; falling 31.5-34.0,1452,1434,1076,8.3%,31.5,True
+0.55,32.9,42.3,724.9,24.8%,1249.1,1641,Pmin 0.0-21.5; rising 21.5-30.3; falling 30.3-34.0,1190,1140,978,4.8%,30.3,True
+0.57,33.8,43.5,645.1,33.0%,1294.5,1881,Pmin 0.0-25.4; rising 25.4-29.7; falling 29.7-34.0,981,900,914,1.0%,29.7,True

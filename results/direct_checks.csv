@@ -1,0 +1,6 @@
+case,J_indirect_usd_bn,J_direct_usd_bn,rel_diff_pct,x_T_indirect,x_T_direct,phases_quarters
+Table 2 (eta = 0.5),882.504,882.501,0.0003,1135.50,1135.50,Pmin 0.0-16.0; rising 16.0-24.0; Pmax 24.0-34.0
+eta = 0.40 (slack target),963.376,963.373,0.0002,984.67,984.66,Pmin 0.0-4.3; rising 4.3-8.6; Pmax 8.6-34.0
+eta = 0.55,724.873,724.872,0.0001,1249.05,1249.05,Pmin 0.0-21.5; rising 21.5-30.3; falling 30.3-34.0
+gamma = 0.0002,1526.362,1526.362,0.0000,1438.84,1438.84,Pmax 0.0-34.0
+alpha = 0.008,1061.114,1061.111,0.0003,1135.50,1135.50,Pmin 0.0-7.3; rising 7.3-12.4; Pmax 12.4-34.0

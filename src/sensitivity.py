@@ -1,61 +1,75 @@
-"""Section 7.5, sensitivity of the switching times to alpha and beta (counterfactual
-market): Figure 3 and Table 4.
-Writes figures/fig3_switch.png and results/table4_sensitivity.csv.
+"""Section 7.6, sensitivity of the optimal policy to the diffusion coefficients alpha and
+beta (calibrated market, Table 2): Figure 3 and Table 6.
+
+The switching times are read from the computed optimal price path: tau1 is the end of the
+floor phase, tau2 the start of the ceiling phase (if any). These are numerical
+observations for the tested values, not general results.
+Writes figures/fig3_switch.png and results/table6_diffusion.csv.
 """
 import argparse
 
 import matplotlib.pyplot as plt
 
 from common import BLACK, FIG, RED, RES, bn, write_csv
-from model import COUNTERFACTUAL
-from ocp import solve_direct, solve_indirect, state_at, switching_times
+from model import BASE, closed_form, target, time_to_target
+from ocp import check_unimodal, phase_string, phases, solve_direct, solve_indirect, state_at
 
-ALPHAS = [0.002, 0.0041, 0.006, 0.008, 0.010]
-BETAS = [0.08, 0.09, 0.12, 0.15, 0.18]
+ALPHAS = [0.0045, 0.0055, 0.00624, 0.008, 0.010]
+BETAS = [0.105, 0.11, 0.121, 0.14, 0.16]
 
 
 def case(p):
+    if closed_form(p.T, p.Pmin, p) < target(p):
+        return None
     s = solve_indirect(p)
-    t1, t2 = switching_times(s, p)
-    return dict(tau1=t1, tau2=t2, x1=state_at(s, t1) if t1 is not None else None,
-                xT=s["x"][-1], binds=s["binds"], J=s["J"])
+    ph = phases(s, p)
+    tau1 = ph[0][2] if ph[0][0] == "floor" else 0.0
+    ceil = [a for n, a, b in ph if n == "ceiling"]
+    tau2 = ceil[0] if ceil else None
+    return dict(s=s, tau1=tau1, tau2=tau2, x1=state_at(s, tau1), xT=s["x"][-1], binds=s["binds"],
+                J=s["J"], phases=phase_string(s, p), uni=check_unimodal(s, p))
 
 
 def main(direct=False):
-    p = COUNTERFACTUAL
+    p = BASE
     ra = {a: case(p.with_(alpha=a)) for a in ALPHAS}
     rb = {b: case(p.with_(beta=b)) for b in BETAS}
-
+    fmt = lambda v: "-" if v is None else f"{v:.1f}"
     rows = []
-    fmt = lambda v: "not reached" if v is None else f"{v:.1f}"
     for name, res in (("alpha", ra), ("beta", rb)):
         for v, r in res.items():
-            if name == "beta" and v == 0.09:
+            if name == "beta" and v == p.beta:
                 continue  # reference case already listed under alpha
-            label = f"{name}={v}" + (" (reference)" if (name, v) == ("alpha", 0.0041) else "")
-            row = [label, fmt(r["tau1"]), fmt(r["tau2"]), fmt(r["x1"]),
-                   f"{r['xT']:.1f}" + (" (binds)" if r["binds"] else ""), f"{bn(r['J']):.1f}"]
+            q = p.with_(**{name: v})
+            label = f"{name}={v}" + (" (reference)" if (name, v) == ("alpha", p.alpha) else "")
+            if r is None:
+                rows.append([label, f"{time_to_target(q.Pmin, q):.1f}", "infeasible", "", "", "", "", "", ""])
+                continue
+            row = [label, f"{time_to_target(q.Pmin, q):.1f}", fmt(r["tau1"]), fmt(r["tau2"]),
+                   f"{r['x1']:.1f}", f"{r['xT']:.1f}" + (" (binds)" if r["binds"] else ""),
+                   f"{bn(r['J']):.1f}", r["phases"], str(r["uni"])]
             if direct:
-                d = solve_direct(p.with_(**{name: v}))
+                d = solve_direct(q)
                 row.append(f"{abs(d['J'] - r['J']) / r['J'] * 100:.4f}")
             rows.append(row)
-    header = ["case", "tau1_weeks", "tau2_weeks", "x1_million_units", "x_T_million_units", "profit_usd_bn"]
+    header = ["case", "T_eta(Pmin)", "tau1_quarters", "tau2_quarters", "x_tau1", "x_T", "profit_usd_bn",
+              "phases_quarters", "unimodal_check"]
     if direct:
         header.append("direct_vs_indirect_rel_diff_pct")
-    write_csv(RES / "table4_sensitivity.csv", header, rows)
+    write_csv(RES / "table6_diffusion.csv", header, rows)
     for r in rows:
-        print("  ".join(f"{c:>16s}" for c in r))
+        print("  ".join(r))
 
     fig, ax = plt.subplots(1, 2, figsize=(9, 3.4))
     for k, (res, lab) in enumerate(((ra, r"Innovation coefficient $\alpha$"),
                                     (rb, r"Imitation coefficient $\beta$"))):
-        xs = list(res)
+        xs = [v for v in res if res[v] is not None]
         ax[k].plot(xs, [res[v]["tau1"] for v in xs], "-o", color=BLACK,
                    label=r"$\tau_1$: price leaves $P_{\min}$")
         x2 = [v for v in xs if res[v]["tau2"] is not None]
         ax[k].plot(x2, [res[v]["tau2"] for v in x2], "--s", color=RED,
                    label=r"$\tau_2$: price reaches $P_{\max}$")
-        ax[k].set(xlabel=lab, ylabel="Switching time (weeks)")
+        ax[k].set(xlabel=lab, ylabel="Switching time (quarters)")
         ax[k].legend(fontsize=8)
     fig.tight_layout()
     fig.savefig(FIG / "fig3_switch.png")
@@ -63,6 +77,5 @@ def main(direct=False):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--direct", action="store_true",
-                    help="also solve each case with the direct method (slow, ~2 min per case)")
+    ap.add_argument("--direct", action="store_true", help="also solve each case with the direct method")
     main(direct=ap.parse_args().direct)

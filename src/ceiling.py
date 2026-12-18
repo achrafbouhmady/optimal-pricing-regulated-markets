@@ -1,52 +1,52 @@
-"""Section 7.6, the cost of the ceiling (counterfactual market): Figure 4 and Table 5.
-Writes figures/fig4_cap.png and results/table5_ceiling.csv.
+"""Section 7.7, the cost of the ceiling and of the target: Figure 4 and Table 7.
+
+Optimal profit as a function of the ceiling Pmax, with the target of Table 2 (eta = 0.5)
+and with a non-binding target (eta = 0.40), against the profit without a ceiling.
+Writes figures/fig4_cap.png, results/table7_ceiling.csv, results/ceiling.txt.
 """
 import matplotlib.pyplot as plt
 import numpy as np
 
-from common import BLACK, FIG, GREY, RES, bn, write_csv
-from model import COUNTERFACTUAL
-from ocp import solve_indirect, switching_times
+from common import BLACK, FIG, GREY, RED, RES, bn, write_csv
+from model import BASE
+from ocp import phase_string, solve_indirect
 
-NO_CAP = 3000.0   # above the static monopoly price 1/gamma + C = 1433, so the ceiling never binds
-
-
-def phases(s, p):
-    t1, t2 = switching_times(s, p)
-    txt = f"Pmin to week {t1:.1f}" if t1 is not None else ""
-    if t2 is not None:
-        txt += f", u# to {t2:.1f}, then Pmax"
-    else:
-        txt += ", then u#"
-    return txt
+NO_CAP = 1e6
+CAPS = [1100, 1200, 1300, 1400, 1500, 1600]
 
 
 def main():
-    p = COUNTERFACTUAL
-    free = solve_indirect(p.with_(Pmax=NO_CAP))
-    Jfree = free["J"]
-    rows = []
-    for cap in (1100, 1200, 1300, 1400):
-        q = p.with_(Pmax=float(cap))
-        s = solve_indirect(q)
-        rows.append([f"{cap}" + (" or more" if cap == 1400 else ""), f"{bn(s['J']):.1f}",
-                     f"{(1 - s['J'] / Jfree) * 100:.2f}%", f"{s['x'][-1]:.1f}", phases(s, q)])
-    write_csv(RES / "table5_ceiling.csv",
-              ["Pmax_usd", "profit_usd_bn", "profit_lost_to_ceiling", "x_T_million_units", "phases"], rows)
-    print(f"No ceiling: J = {bn(Jfree):.1f} US$ bn, {phases(free, p.with_(Pmax=NO_CAP))}, "
-          f"max price {free['u'].max():.0f}")
-    for r in rows:
-        print("  ".join(r))
+    out, rows = [], []
+    for eta in (0.5, 0.4):
+        p = BASE.with_(eta=eta)
+        free = solve_indirect(p.with_(Pmax=NO_CAP))
+        out.append(f"eta = {eta}: no ceiling J = {bn(free['J']):.2f} US$ bn, x(T) = {free['x'][-1]:.1f}, "
+                   f"max price {free['u'].max():.0f}, {phase_string(free, p.with_(Pmax=NO_CAP))}")
+        for cap in CAPS + [NO_CAP]:
+            q = p.with_(Pmax=float(cap))
+            s = free if cap == NO_CAP else solve_indirect(q)
+            rows.append([f"{eta:.2f}", "none" if cap == NO_CAP else f"{cap}", f"{bn(s['J']):.1f}",
+                         f"{(1 - s['J'] / free['J']) * 100:.2f}%", f"{s['x'][-1]:.1f}",
+                         "yes" if s.get("binds") else "no", phase_string(s, q)])
+    write_csv(RES / "table7_ceiling.csv",
+              ["eta", "Pmax_usd", "profit_usd_bn", "profit_lost_to_ceiling", "x_T", "target_binds",
+               "phases_quarters"], rows)
+    out += ["  ".join(r) for r in rows]
 
-    caps = np.arange(1000, 1451, 25)
-    Js = [bn(solve_indirect(p.with_(Pmax=float(c)))["J"]) for c in caps]
-    fig, ax = plt.subplots(figsize=(5.2, 3.4))
-    ax.plot(caps, Js, "-o", color=BLACK, ms=4)
-    ax.axhline(bn(Jfree), color=GREY, ls=":", label="no ceiling")
+    caps = np.arange(1000, 1801, 50)
+    fig, ax = plt.subplots(figsize=(5.6, 3.5))
+    for eta, c, m in ((0.5, BLACK, "o"), (0.4, RED, "s")):
+        p = BASE.with_(eta=eta)
+        Js = [bn(solve_indirect(p.with_(Pmax=float(cp)))["J"]) for cp in caps]
+        ax.plot(caps, Js, "-" + m, color=c, ms=3.5, label=rf"$\eta={eta}$")
+        ax.axhline(bn(solve_indirect(p.with_(Pmax=NO_CAP))["J"]), color=c, ls=":", lw=1)
     ax.set(xlabel=r"Price ceiling $P_{\max}$ (US$)", ylabel="Optimal profit (US$ billion)")
-    ax.legend(fontsize=8)
+    ax.legend(fontsize=8, title="dotted: no ceiling", title_fontsize=8)
     fig.tight_layout()
     fig.savefig(FIG / "fig4_cap.png")
+    txt = "\n".join(out)
+    (RES / "ceiling.txt").write_text(txt + "\n")
+    print(txt)
 
 
 if __name__ == "__main__":

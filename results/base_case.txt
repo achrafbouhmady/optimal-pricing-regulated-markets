@@ -1,10 +1,19 @@
-Indirect method: J = 1568.2 US$ bn, x(T) = 1752.5, price in [1500.0, 1500.0], 1 sweeps
-  costate range [-743.6, 0.0]; threshold 1/gamma + C - Pmax = 1481; sufficiency bound C - Pmax = -900; condition (15) holds: True
+Static monopoly price 1/gamma + C = 2781.0 US$; 2/gamma + C = 5162
+Target eta*N = 1135.5; Bass inflection level x_I = 1076.9
+T(Pmin) = 30.71 q, T(Pmax) = 39.51 q, T = 34.0
+x(T; Pmin) = 1304.20, x(T; Pmax) = 913.79
+Best feasible constant price = 1142.61 US$
+Indirect method: J = 882.50 US$ bn, x(T) = 1135.50 (target binds: True), lambda(T) = 1096.3
+  phases: Pmin 0.0-16.0; rising 16.0-24.0; Pmax 24.0-34.0
+  x at end of floor phase = 440.7, x at start of ceiling phase = 740.3
+  lambda(0) = 5997.2, lambda range [1091.0, 5997.2]; thresholds 1/g+C-Pmin = 1881.0, 1/g+C-Pmax = 1281.0
+  sufficiency (16) lambda > C - Pmax = -1100: True
+  inflection crossed at t_hat = 32.55 q; unimodality check: True
 
 Table 3
-  Pmax throughout (optimal)        J =  1568.2  x(T) =  1752.5  100.0%
-  Pmin until week 20, then Pmax    J =  1462.3  x(T) =  1773.6  93.2%
-  Pmax until week 60, then Pmin    J =  1068.9  x(T) =  1802.0  68.2%
-  Pmin throughout                  J =   544.1  x(T) =  1823.8  34.7%
-alpha = 0.009: J = 1616.8 US$ bn (+3.1%), price in [1500, 1500]
-beta = 0.18: J = 1646.5 US$ bn (+5.0%), price in [1500, 1500]
+  Optimal (floor, rising, ceiling)     J =   882.5  x(T) =  1135.5  feasible yes  100.0%
+  Best constant price (1143 US$)       J =   805.2  x(T) =  1135.5  feasible yes  91.2%
+  Pmin until 19.21, then Pmax          J =   880.7  x(T) =  1135.5  feasible yes  99.8%
+  Pmax until 14.79, then Pmin          J =   686.4  x(T) =  1135.5  feasible yes  77.8%
+  Pmin throughout                      J =   626.5  x(T) =  1304.2  feasible yes  71.0%
+  Pmax throughout                      J =   948.8  x(T) =   913.8  feasible no   107.5%

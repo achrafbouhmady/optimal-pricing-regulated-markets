@@ -1,5 +1,7 @@
-policy,profit_usd_bn,x_T_million_units,profit_relative_to_optimum
-Pmax throughout (optimal),1568.2,1752.5,100.0%
-"Pmin until week 20, then Pmax",1462.3,1773.6,93.2%
-"Pmax until week 60, then Pmin",1068.9,1802.0,68.2%
-Pmin throughout,544.1,1823.8,34.7%
+policy,profit_usd_bn,x_T_million_units,meets_target,profit_relative_to_optimum
+"Optimal (floor, rising, ceiling)",882.5,1135.5,yes,100.0%
+Best constant price (1143 US$),805.2,1135.5,yes,91.2%
+"Pmin until 19.21, then Pmax",880.7,1135.5,yes,99.8%
+"Pmax until 14.79, then Pmin",686.4,1135.5,yes,77.8%
+Pmin throughout,626.5,1304.2,yes,71.0%
+Pmax throughout,948.8,913.8,no,107.5%

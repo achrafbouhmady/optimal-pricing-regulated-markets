@@ -1,6 +1,0 @@
-Static monopoly price 1/gamma + C = 1433 US$; 2/gamma + C = 2267
-Indirect method: J = 495.3 US$ bn, x(T) = 920.0 (target binds: True)
-  tau1 (leaves floor) = 42.1 weeks, x(tau1) = 232.8
-  tau2 (reaches ceiling) = 80.5 weeks, x(tau2) = 557.2
-  lambda(0) = 2169.6, lambda(T) = 42.0, lambda range [40.6, 2169.6]
-  thresholds: 1/gamma+C-Pmin = 533, 1/gamma+C-Pmax = 133; condition (15) lambda > C - Pmax = -700: True

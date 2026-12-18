@@ -1,17 +1,27 @@
-Proposition 2, base case (Table 2), constant price Pmax = 1500
-  t       ODE        closed form (8)   earlier closed form
-      0      10.00         10.00          10.00
-     20     151.98        151.98         133.08
-     40     446.54        446.54         373.25
-     60     895.57        895.57         737.44
-     80    1337.10       1337.10        1122.39
-    100    1618.83       1618.83        1401.17
-    120    1752.46       1752.46        1552.66
-  max |ODE - (8)| = 1.65e-09
-  inflection point: x* = 878.1, t* = 59.27 weeks
-  earlier closed form tends to N(b-2a)/b = 1672.4 (should be N = 1840)
-  earlier expanded equation (+ b x^2/N) blows up at t = 68.20 weeks
+Proposition 2, Table 2, constant price P = 900
+  t (quarters)   ODE          closed form (9)
+    0.00       51.2400       51.2400
+    5.67      146.9211      146.9211
+   11.33      287.0785      287.0785
+   17.00      480.6957      480.6957
+   22.67      727.5711      727.5711
+   28.33     1012.0932     1012.0932
+   34.00     1304.1980     1304.1980
+  max |ODE - (8)| = 3.15e-09
+  inflection level x_I = 1076.9, reached at t* = 29.58 quarters
 
-Proposition 3, time to reach N/2 at a constant price
-  base case:       T(Pmin) = 47.4, T(Pmax) = 61.0 weeks
-  counterfactual:  T(Pmin) = 95.7, T(Pmax) = 154.6 weeks
+Proposition 2, Table 2, constant price P = 1500
+  t (quarters)   ODE          closed form (9)
+    0.00       51.2400       51.2400
+    5.67      122.1611      122.1611
+   11.33      218.4419      218.4419
+   17.00      345.1304      345.1304
+   22.67      505.1490      505.1490
+   28.33      697.1414      697.1414
+   34.00      913.7883      913.7883
+  max |ODE - (8)| = 2.58e-10
+  inflection level x_I = 1076.9, reached at t* = 38.06 quarters
+
+Proposition 3, time to reach eta*N at a constant price (eta = 0.5, target 1136)
+  T(Pmin) = 30.706, T(Pmax) = 39.506 quarters, T = 34.0
+  check: x(T(Pmin); Pmin) = 1135.5000, x(T(Pmax); Pmax) = 1135.5000
