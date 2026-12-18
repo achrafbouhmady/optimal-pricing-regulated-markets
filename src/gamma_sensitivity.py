@@ -11,7 +11,7 @@ import numpy as np
 
 from common import RES, bn, write_csv
 from model import BASE, best_constant_price, closed_form, target, time_to_target
-from ocp import check_unimodal, phase_string, solve_indirect
+from ocp import check_unimodal, fb_phase_string, solve_indirect
 
 GAMMAS = [0.0002, 0.0003, 0.00042, 0.0005, 0.00053]
 ASP = (561.06, 796.42)  # observed average selling prices, Section 7.1
@@ -43,7 +43,7 @@ def main():
         Jc = (Pbar - q.C) * (float(closed_form(q.T, Pbar, q)) - q.x0)
         rows.append([f"{gm:.5f}", el, elb, f"{1 / gm + q.C:.0f}", f"{time_to_target(q.Pmin, q):.1f}",
                      f"{time_to_target(q.Pmax, q):.1f}", f"{bn(s['J']):.1f}", f"{s['x'][-1]:.1f}",
-                     "yes" if s["binds"] else "no", phase_string(s, q), f"{Pbar:.0f}",
+                     "yes" if s["binds"] else "no", fb_phase_string(q), f"{Pbar:.0f}",
                      f"{max(s['J'] / Jc - 1, 0.0) * 100:.2f}%", str(check_unimodal(s, q))])
     header = ["gamma", "elasticity_at_observed_ASP", "elasticity_on_band", "static_price",
               "T_eta(Pmin)", "T_eta(Pmax)", "profit_usd_bn", "x_T", "target_binds", "phases_quarters",

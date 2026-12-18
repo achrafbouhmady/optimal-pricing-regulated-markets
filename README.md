@@ -24,7 +24,7 @@ Python 3.10 or later.
 ```bash
 pip install -r requirements.txt
 cd src
-python run_all.py            # every figure and table, about 6 minutes
+python run_all.py            # every figure and table, about 10 minutes
 python run_all.py --direct   # also the direct-method checks of Section 7.2 (about 15 more minutes)
 ```
 
@@ -45,6 +45,7 @@ which are committed so the numbers can be checked without running anything.
 | `sensitivity.py` | Section 7.6: alpha and beta, Fig. 4 and Table 6 | `figures/fig3_switch.png`, `results/table6_diffusion.csv` |
 | `ceiling.py` | Section 7.7: cost of the ceiling and of the target, Fig. 5 and Table 7 | `figures/fig4_cap.png`, `results/table7_ceiling.csv`, `results/ceiling.txt` |
 | `direct_checks.py` | Section 7.2: indirect versus direct method on five cases | `results/direct_checks.csv` |
+| `feedback_checks.py` | Section 7.2: indirect versus feedback method (Proposition 6) on all 30 cases, constant Hamiltonian (Proposition 5) | `results/feedback_checks.csv` |
 | `model.py`, `ocp.py`, `common.py` | Model, closed forms, solvers, regime and unimodality checks | |
 
 ## Numerical methods (Section 7.2)
@@ -58,9 +59,13 @@ which are committed so the numbers can be checked without running anything.
   10 steps per interval, SLSQP with the target as an inequality constraint, from three
   starting points (u = Pmin, u = Pmax, midpoint). The largest relative difference in profit
   between the two methods over the five cases of `direct_checks.py` is 0.0003%.
-- Regimes (floor, rising, ceiling, falling) are read from the computed price path
-  (`ocp.phases`); `ocp.check_unimodal` checks Theorem 3 on every solution, and every
-  solution is checked against the sufficiency condition (16) of Theorem 2.
+- **Feedback method** (`ocp.solve_feedback`). By Propositions 5 and 6 the Hamiltonian is a
+  constant h > 0 and the optimal price is u*(x) = Proj[(1/gamma) ln(g(x)/(gamma h))]; h solves
+  one scalar equation (Brent's method). Agrees with the indirect method to within 3e-8 on
+  all 30 cases of Section 7.
+- Regime boundaries (floor, rising, ceiling, falling) and switching times come from the
+  feedback solution (`ocp.feedback_switches`); `ocp.check_unimodal` checks Theorem 3 on every
+  indirect solution.
 
 ## Parameters (Table 2, `model.BASE`)
 

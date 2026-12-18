@@ -255,3 +255,109 @@ def switching_times(sol, p):
 
 def state_at(sol, tau):
     return float(np.interp(tau, sol["t"], sol["x"]))
+
+
+# ---------------------------------------------------------------- feedback (Hamiltonian) method
+def feedback_price(x, h, p):
+    """Optimal price as a function of cumulative sales (Proposition 6):
+    u*(x) = Proj_[Pmin, Pmax] [ (1/gamma) ln( g(x) / (gamma h) ) ], h the constant Hamiltonian."""
+    return np.clip(np.log(g(x, p) / (p.gamma * h)) / p.gamma, p.Pmin, p.Pmax)
+
+
+def _grid(a, b, n=20001):
+    return np.linspace(a, b, n)
+
+
+def _time_to(xT, h, p, n=20001):
+    """Time needed to go from x0 to xT under the feedback price: int e^{gamma u}/g dx."""
+    xs = _grid(p.x0, xT, n)
+    f = np.exp(p.gamma * feedback_price(xs, h, p)) / g(xs, p)
+    return float(np.sum((f[1:] + f[:-1]) * np.diff(xs)) / 2)
+
+
+def _x_at(h, p):
+    """Cumulative sales reached at T under the feedback price with constant h."""
+    from scipy.optimize import brentq
+    hi = p.N - 1e-9 * p.N
+    if _time_to(p.x0 + 1e-9, h, p) >= p.T:
+        return p.x0
+    if _time_to(hi, h, p) <= p.T:
+        return hi
+    return brentq(lambda xT: _time_to(xT, h, p) - p.T, p.x0 + 1e-9, hi, xtol=1e-10)
+
+
+def solve_feedback(p):
+    """Third, independent method: solve (OCP) through the feedback form of Proposition 6.
+
+    Slack target: h = e^{-gamma uT} g(x(T)) (uT - C) with uT = Proj(1/gamma + C) (lambda(T) = 0).
+    Binding target: h solves T = int_{x0}^{eta N} e^{gamma u*(x)} / g(x) dx.
+    Returns h, x(T), profit J = int (u*(x) - C) dx and whether the target binds."""
+    from scipy.optimize import brentq
+    from model import target
+    uT = float(np.clip(1.0 / p.gamma + p.C, p.Pmin, p.Pmax))
+    xs = _grid(p.x0, p.N * 0.999999, 2001)
+    Pcap = min(p.Pmax, p.Pmin + 30.0 / p.gamma)  # no-ceiling cases
+    hmin = float(np.exp(-p.gamma * Pcap) * g(p.x0, p) / p.gamma) * 1e-3
+    hmax = float(np.exp(-p.gamma * p.Pmin) * g(xs, p).max() / p.gamma) * 10
+
+    def F(lh):
+        h = np.exp(lh)
+        return h - np.exp(-p.gamma * uT) * g(_x_at(h, p), p) * (uT - p.C)
+
+    lh = brentq(F, np.log(hmin), np.log(hmax), xtol=1e-13)
+    h, binds = float(np.exp(lh)), False
+    xT = _x_at(h, p)
+    if xT < target(p):
+        binds = True
+        lh = brentq(lambda l: _time_to(target(p), np.exp(l), p) - p.T, np.log(hmin), np.log(hmax), xtol=1e-13)
+        h, xT = float(np.exp(lh)), target(p)
+    xg = _grid(p.x0, xT, 200001)
+    f = feedback_price(xg, h, p) - p.C
+    J = float(np.sum((f[1:] + f[:-1]) * np.diff(xg)) / 2)
+    return dict(h=h, xT=xT, J=J, binds=binds)
+
+
+def feedback_switches(f, p):
+    """Regime boundaries of the feedback solution (Corollary 2), in closed form.
+
+    The price leaves the floor where g(x) = gamma h e^{gamma Pmin} and reaches the ceiling
+    where g(x) = gamma h e^{gamma Pmax}; each level is crossed once below and once above the
+    inflection level x_I. Returns a list of (label, x_start, x_end, t_start, t_end)."""
+    h, xT = f["h"], f["xT"]
+    xI = p.N * (p.beta - p.alpha) / (2 * p.beta)
+
+    def roots(c):
+        # g(x) = c  <=>  (beta/N) x^2 - (beta - alpha) x + (c - alpha N) = 0
+        a, b, cc = p.beta / p.N, -(p.beta - p.alpha), c - p.alpha * p.N
+        d = b * b - 4 * a * cc
+        if d < 0:
+            return []
+        r = sorted([(-b - np.sqrt(d)) / (2 * a), (-b + np.sqrt(d)) / (2 * a)])
+        return [x for x in r if p.x0 < x < xT]
+
+    pts = sorted(set([p.x0, xT] + roots(p.gamma * h * np.exp(p.gamma * p.Pmin))
+                     + roots(p.gamma * h * np.exp(p.gamma * p.Pmax))
+                     + ([xI] if p.x0 < xI < xT else [])))
+    segs = []
+    for a, b in zip(pts[:-1], pts[1:]):
+        um = float(feedback_price(0.5 * (a + b), h, p))
+        if um <= p.Pmin + 1e-9:
+            lab = "floor"
+        elif um >= p.Pmax - 1e-9:
+            lab = "ceiling"
+        else:
+            lab = "rising" if 0.5 * (a + b) < xI else "falling"
+        if segs and segs[-1][0] == lab:
+            segs[-1] = (lab, segs[-1][1], b)
+        else:
+            segs.append((lab, a, b))
+    return [(lab, a, b, _time_to(a, h, p) if a > p.x0 else 0.0, _time_to(b, h, p))
+            for lab, a, b in segs]
+
+
+def fb_phase_string(p):
+    """Regimes with boundary times (quarters) from the feedback solution, e.g.
+    'Pmin 0.00-15.93; rising 15.93-23.98; Pmax 23.98-34.00'."""
+    names = {"floor": "Pmin", "rising": "rising", "ceiling": "Pmax", "falling": "falling"}
+    f = solve_feedback(p)
+    return "; ".join(f"{names[l]} {t0:.2f}-{t1:.2f}" for l, a, b, t0, t1 in feedback_switches(f, p))

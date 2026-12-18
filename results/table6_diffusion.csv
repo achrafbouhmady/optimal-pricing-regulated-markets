@@ -1,10 +1,10 @@
 case,T_eta(Pmin),tau1_quarters,tau2_quarters,x_tau1,x_T,profit_usd_bn,phases_quarters,unimodal_check
-alpha=0.0045,33.3,24.8,-,718.0,1135.5 (binds),617.7,Pmin 0.0-24.8; rising 24.8-33.1; falling 33.1-34.0,True
-alpha=0.0055,31.8,19.3,-,538.7,1135.5 (binds),781.5,Pmin 0.0-19.3; rising 19.3-32.7; falling 32.7-34.0,True
-alpha=0.00624 (reference),30.7,16.0,24.0,440.7,1135.5 (binds),882.5,Pmin 0.0-16.0; rising 16.0-24.0; Pmax 24.0-34.0,True
-alpha=0.008,28.6,7.3,12.4,207.9,1135.5 (binds),1061.1,Pmin 0.0-7.3; rising 7.3-12.4; Pmax 12.4-34.0,True
-alpha=0.01,26.5,0.2,4.4,55.7,1154.8,1188.5,Pmin 0.0-0.2; rising 0.2-4.4; Pmax 4.4-34.0,True
-beta=0.105,34.0,30.6,-,980.5,1135.5 (binds),543.6,Pmin 0.0-30.6; rising 30.6-32.5; falling 32.5-34.0,True
-beta=0.11,32.9,22.1,-,640.3,1135.5 (binds),659.2,Pmin 0.0-22.1; rising 22.1-32.4; falling 32.4-34.0,True
-beta=0.14,27.6,4.7,8.5,134.5,1151.8,1138.2,Pmin 0.0-4.7; rising 4.7-8.5; Pmax 8.5-34.0,True
-beta=0.16,24.9,4.5,7.8,136.7,1322.6,1326.0,Pmin 0.0-4.5; rising 4.5-7.8; Pmax 7.8-34.0,True
+alpha=0.0045,33.3,24.81,-,717.3,1135.5 (binds),617.7,Pmin 0.00-24.81; rising 24.81-33.07; falling 33.07-34.00,True
+alpha=0.0055,31.8,19.28,-,538.3,1135.5 (binds),781.5,Pmin 0.00-19.28; rising 19.28-32.73; falling 32.73-34.00,True
+alpha=0.00624 (reference),30.7,15.93,23.98,439.8,1135.5 (binds),882.5,Pmin 0.00-15.93; rising 15.93-23.98; Pmax 23.98-34.00,True
+alpha=0.008,28.6,7.34,12.34,207.9,1135.5 (binds),1061.1,Pmin 0.00-7.34; rising 7.34-12.34; Pmax 12.34-34.00,True
+alpha=0.01,26.5,0.20,4.35,55.1,1154.8,1188.5,Pmin 0.00-0.20; rising 0.20-4.35; Pmax 4.35-34.00,True
+beta=0.105,34.0,30.58,-,979.6,1135.5 (binds),543.6,Pmin 0.00-30.58; rising 30.58-32.52; falling 32.52-34.00,True
+beta=0.11,32.9,22.09,-,639.8,1135.5 (binds),659.2,Pmin 0.00-22.09; rising 22.09-32.45; falling 32.45-34.00,True
+beta=0.14,27.6,4.73,8.45,134.5,1151.8,1138.2,Pmin 0.00-4.73; rising 4.73-8.45; Pmax 8.45-34.00,True
+beta=0.16,24.9,4.53,7.76,136.6,1322.6,1326.0,Pmin 0.00-4.53; rising 4.53-7.76; Pmax 7.76-34.00,True

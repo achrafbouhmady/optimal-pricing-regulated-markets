@@ -11,7 +11,7 @@ import numpy as np
 
 from common import BLACK, BLUE, FIG, GREY, RED, RES, bn, write_csv
 from model import BASE, best_constant_price, closed_form, time_to_target
-from ocp import check_unimodal, inflection_time, phase_string, solve_indirect
+from ocp import check_unimodal, inflection_time, fb_phase_string, solve_indirect
 
 ETAS = [0.40, 0.45, 0.50, 0.52, 0.55, 0.57]
 COLORS = {0.40: GREY, 0.45: BLUE, 0.50: BLACK, 0.55: RED, 0.57: "#9467bd"}
@@ -23,7 +23,7 @@ def main():
     free = solve_indirect(p.with_(eta=0.0))
     out = [f"Largest feasible eta = x(T; Pmin)/N = {eta_max:.4f}",
            f"Without a target (eta = 0): J = {bn(free['J']):.2f} US$ bn, x(T) = {free['x'][-1]:.1f} "
-           f"(= {free['x'][-1] / p.N:.3f} N), {phase_string(free, p)}"]
+           f"(= {free['x'][-1] / p.N:.3f} N), {fb_phase_string(p.with_(eta=0.0))}"]
     rows, sols = [], {}
     for eta in ETAS:
         q = p.with_(eta=eta)
@@ -34,7 +34,7 @@ def main():
         th = inflection_time(s, q)
         rows.append([f"{eta:.2f}", f"{time_to_target(q.Pmin, q):.1f}", f"{time_to_target(q.Pmax, q):.1f}",
                      f"{bn(s['J']):.1f}", f"{(1 - s['J'] / free['J']) * 100:.1f}%", f"{s['x'][-1]:.1f}",
-                     f"{s['lam'][-1]:.0f}", phase_string(s, q), f"{s['u'].max():.0f}", f"{s['u'][-1]:.0f}",
+                     f"{s['lam'][-1]:.1f}", fb_phase_string(q), f"{s['u'].max():.1f}", f"{s['u'][-1]:.2f}",
                      f"{Pbar:.0f}", f"{(s['J'] / Jc - 1) * 100:.1f}%",
                      "-" if th is None else f"{th:.1f}", str(check_unimodal(s, q))])
     header = ["eta", "T_eta(Pmin)", "T_eta(Pmax)", "profit_usd_bn", "profit_cost_of_target", "x_T",

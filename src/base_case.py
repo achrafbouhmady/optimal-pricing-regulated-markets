@@ -16,7 +16,8 @@ import numpy as np
 
 from common import BLACK, BLUE, FIG, GREY, RED, RES, bn, write_csv
 from model import BASE, best_constant_price, closed_form, target, time_to_target
-from ocp import (check_unimodal, inflection_time, phase_string, phases, solve_direct,
+from ocp import (check_unimodal, feedback_switches, inflection_time, fb_phase_string, solve_direct,
+                 solve_feedback,
                  solve_indirect, state_at)
 
 
@@ -55,13 +56,15 @@ def main(direct=True):
     out.append(f"Best feasible constant price = {Pbar:.2f} US$")
 
     s = solve_indirect(p)
-    ph = phases(s, p)
+    fbs = solve_feedback(p)
+    ph = feedback_switches(fbs, p)  # (label, x_start, x_end, t_start, t_end)
     th = inflection_time(s, p)
     out += [f"Indirect method: J = {bn(s['J']):.2f} US$ bn, x(T) = {s['x'][-1]:.2f} "
             f"(target binds: {s['binds']}), lambda(T) = {s['lam'][-1]:.1f}",
-            f"  phases: {phase_string(s, p)}",
-            f"  x at end of floor phase = {state_at(s, ph[0][2]):.1f}, "
-            f"x at start of ceiling phase = {state_at(s, ph[-1][1]):.1f}",
+            f"  phases: {fb_phase_string(p)}",
+            f"  x at end of floor phase = {ph[0][2]:.1f}, x at start of ceiling phase = {ph[-1][1]:.1f}",
+            f"Feedback method (Proposition 6): h = {fbs['h']:.3f}, J = {bn(fbs['J']):.4f} US$ bn, "
+            f"relative difference to indirect {abs(fbs['J'] - s['J']) / s['J']:.1e}",
             f"  lambda(0) = {s['lam'][0]:.1f}, lambda range [{s['lam'].min():.1f}, {s['lam'].max():.1f}]; "
             f"thresholds 1/g+C-Pmin = {1 / p.gamma + p.C - p.Pmin:.1f}, 1/g+C-Pmax = {1 / p.gamma + p.C - p.Pmax:.1f}",
             f"  sufficiency (16) lambda > C - Pmax = {p.C - p.Pmax:.0f}: {bool(np.all(s['lam'] > p.C - p.Pmax))}",
@@ -91,7 +94,7 @@ def main(direct=True):
     out += [f"  {r[0]:36s} J = {r[1]:>7s}  x(T) = {r[2]:>7s}  feasible {r[3]:3s}  {r[4]}" for r in rows]
 
     # Figure 1
-    t1, t2 = ph[0][2], ph[-1][1]
+    t1, t2 = ph[0][4], ph[-1][3]
     fig, ax = plt.subplots(1, 3, figsize=(12, 3.4))
     ax[0].plot(s["t"], s["u"], color=BLACK, lw=1.6)
     ax[0].axhline(p.Pmin, color=BLUE, ls=":", lw=1)

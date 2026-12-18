@@ -12,7 +12,8 @@ import matplotlib.pyplot as plt
 
 from common import BLACK, FIG, RED, RES, bn, write_csv
 from model import BASE, closed_form, target, time_to_target
-from ocp import check_unimodal, phase_string, phases, solve_direct, solve_indirect, state_at
+from ocp import (check_unimodal, fb_phase_string, feedback_switches, solve_direct, solve_feedback,
+                 solve_indirect)
 
 ALPHAS = [0.0045, 0.0055, 0.00624, 0.008, 0.010]
 BETAS = [0.105, 0.11, 0.121, 0.14, 0.16]
@@ -22,19 +23,19 @@ def case(p):
     if closed_form(p.T, p.Pmin, p) < target(p):
         return None
     s = solve_indirect(p)
-    ph = phases(s, p)
-    tau1 = ph[0][2] if ph[0][0] == "floor" else 0.0
-    ceil = [a for n, a, b in ph if n == "ceiling"]
+    ph = feedback_switches(solve_feedback(p), p)
+    tau1, x1 = (ph[0][4], ph[0][2]) if ph[0][0] == "floor" else (0.0, p.x0)
+    ceil = [t0 for n, a, b, t0, t1 in ph if n == "ceiling"]
     tau2 = ceil[0] if ceil else None
-    return dict(s=s, tau1=tau1, tau2=tau2, x1=state_at(s, tau1), xT=s["x"][-1], binds=s["binds"],
-                J=s["J"], phases=phase_string(s, p), uni=check_unimodal(s, p))
+    return dict(s=s, tau1=tau1, tau2=tau2, x1=x1, xT=s["x"][-1], binds=s["binds"],
+                J=s["J"], phases=fb_phase_string(p), uni=check_unimodal(s, p))
 
 
 def main(direct=False):
     p = BASE
     ra = {a: case(p.with_(alpha=a)) for a in ALPHAS}
     rb = {b: case(p.with_(beta=b)) for b in BETAS}
-    fmt = lambda v: "-" if v is None else f"{v:.1f}"
+    fmt = lambda v: "-" if v is None else f"{v:.2f}"
     rows = []
     for name, res in (("alpha", ra), ("beta", rb)):
         for v, r in res.items():

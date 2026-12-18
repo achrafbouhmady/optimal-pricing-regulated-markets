@@ -4,8 +4,9 @@ T(Pmin) = 30.71 q, T(Pmax) = 39.51 q, T = 34.0
 x(T; Pmin) = 1304.20, x(T; Pmax) = 913.79
 Best feasible constant price = 1142.61 US$
 Indirect method: J = 882.50 US$ bn, x(T) = 1135.50 (target binds: True), lambda(T) = 1096.3
-  phases: Pmin 0.0-16.0; rising 16.0-24.0; Pmax 24.0-34.0
-  x at end of floor phase = 440.7, x at start of ceiling phase = 740.3
+  phases: Pmin 0.00-15.93; rising 15.93-23.98; Pmax 23.98-34.00
+  x at end of floor phase = 439.8, x at start of ceiling phase = 739.7
+Feedback method (Proposition 6): h = 88647.019, J = 882.5038 US$ bn, relative difference to indirect 1.0e-08
   lambda(0) = 5997.2, lambda range [1091.0, 5997.2]; thresholds 1/g+C-Pmin = 1881.0, 1/g+C-Pmax = 1281.0
   sufficiency (16) lambda > C - Pmax = -1100: True
   inflection crossed at t_hat = 32.55 q; unimodality check: True
