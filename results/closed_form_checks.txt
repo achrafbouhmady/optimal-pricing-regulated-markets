@@ -1,0 +1,17 @@
+Proposition 2, base case (Table 2), constant price Pmax = 1500
+  t       ODE        closed form (8)   earlier closed form
+      0      10.00         10.00          10.00
+     20     151.98        151.98         133.08
+     40     446.54        446.54         373.25
+     60     895.57        895.57         737.44
+     80    1337.10       1337.10        1122.39
+    100    1618.83       1618.83        1401.17
+    120    1752.46       1752.46        1552.66
+  max |ODE - (8)| = 1.65e-09
+  inflection point: x* = 878.1, t* = 59.27 weeks
+  earlier closed form tends to N(b-2a)/b = 1672.4 (should be N = 1840)
+  earlier expanded equation (+ b x^2/N) blows up at t = 68.20 weeks
+
+Proposition 3, time to reach N/2 at a constant price
+  base case:       T(Pmin) = 47.4, T(Pmax) = 61.0 weeks
+  counterfactual:  T(Pmin) = 95.7, T(Pmax) = 154.6 weeks

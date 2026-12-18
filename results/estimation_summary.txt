@@ -1,0 +1,25 @@
+Sample Q2 2010 to Q3 2018 (34 quarters), x0 = 51.24 million, ASP 561-796 US$
+
+[gamma_fixed_0.00042 (Table 2)]
+  alpha  = 0.00624046  (s.e. 0.000743)
+  beta   = 0.1209  (s.e. 0.00963)
+  gamma  = 0.00042  (fixed)
+  N      = 2271.09  (s.e. 138)
+  seasonal factors: Oct-Dec 1.39, Jan-Mar 1.00, Apr-Jun 0.77, Jul-Sep 0.84
+  R2 = 0.938  MSE = 19.2  RMSE = 4.39  MAPE = 10.6%
+
+[gamma_free]
+  alpha  = 0.00142333  (s.e. 0.000452)
+  beta   = 0.03191  (s.e. 0.00849)
+  gamma  = -0.00191731  (s.e. 0.000452)
+  N      = 1870.14  (s.e. 69.4)
+  seasonal factors: Oct-Dec 1.26, Jan-Mar 1.01, Apr-Jun 0.85, Jul-Sep 0.88
+  R2 = 0.969  MSE = 9.6  RMSE = 3.10  MAPE = 8.1%
+
+[gamma_0 (plain Bass)]
+  alpha  = 0.00483181  (s.e. 0.000556)
+  beta   = 0.0955538  (s.e. 0.00659)
+  gamma  = 0  (fixed)
+  N      = 2173.56  (s.e. 106)
+  seasonal factors: Oct-Dec 1.37, Jan-Mar 1.00, Apr-Jun 0.79, Jul-Sep 0.85
+  R2 = 0.948  MSE = 16.1  RMSE = 4.01  MAPE = 9.7%

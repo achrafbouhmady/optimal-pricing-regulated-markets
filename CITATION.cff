@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite the paper below."
+title: "Code and data for: An Optimal Control Approach to Pricing Strategy in Regulated Markets"
+authors:
+  - family-names: Bouhmady
+    given-names: Achraf
+  - family-names: Raissi
+  - family-names: Serhani
+license: MIT
+repository-code: "https://github.com/achrafbouhmady/optimal-pricing-regulated-markets"
+preferred-citation:
+  type: article
+  title: "An Optimal Control Approach to Pricing Strategy in Regulated Markets"
+  authors:
+    - family-names: Bouhmady
+      given-names: Achraf
+    - family-names: Raissi
+    - family-names: Serhani
+  journal: "OPSEARCH"
+  notes: "Submitted"

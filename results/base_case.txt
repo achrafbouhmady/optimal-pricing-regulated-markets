@@ -1,0 +1,10 @@
+Indirect method: J = 1568.2 US$ bn, x(T) = 1752.5, price in [1500.0, 1500.0], 1 sweeps
+  costate range [-743.6, 0.0]; threshold 1/gamma + C - Pmax = 1481; sufficiency bound C - Pmax = -900; condition (15) holds: True
+
+Table 3
+  Pmax throughout (optimal)        J =  1568.2  x(T) =  1752.5  100.0%
+  Pmin until week 20, then Pmax    J =  1462.3  x(T) =  1773.6  93.2%
+  Pmax until week 60, then Pmin    J =  1068.9  x(T) =  1802.0  68.2%
+  Pmin throughout                  J =   544.1  x(T) =  1823.8  34.7%
+alpha = 0.009: J = 1616.8 US$ bn (+3.1%), price in [1500, 1500]
+beta = 0.18: J = 1646.5 US$ bn (+5.0%), price in [1500, 1500]
