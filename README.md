@@ -84,6 +84,13 @@ million units). Every other case in Section 7 changes one parameter of `BASE` wi
   <https://github.com/datasets/apple-iphone-sales>). Copies of the files used are in
   `data/raw/`; see [`data/README.md`](data/README.md) for the cleaning steps and license.
 
+## Data availability
+
+All code and data needed to reproduce the results of the paper are in this repository.
+The iPhone sales data come from Apple Inc.'s Forms 10-Q and 10-K filed with the U.S.
+Securities and Exchange Commission (EDGAR, CIK 0000320193), as compiled at
+<https://datahub.io/core/apple-iphone-sales>.
+
 ## How to cite
 
 See [`CITATION.cff`](CITATION.cff). Please cite the paper; a DOI will be added here on
