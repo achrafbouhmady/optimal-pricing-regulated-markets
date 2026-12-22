@@ -3,7 +3,8 @@
 Code and data for the paper
 
 > A. Bouhmady, N. Raissi and M. Serhani. *Optimal Dynamic Pricing under Price Bounds and
-> Market Penetration Constraints: A Bass Diffusion Approach.* Manuscript under review.
+> Market Penetration Constraints: A Bass Diffusion Approach.* arXiv:2612.34464 [math.OC], 2026.
+> <https://arxiv.org/abs/2612.34464>
 
 The paper studies a firm that sets the price of a new product inside a band
 \[P_min, P_max\] when demand follows a price-dependent Bass diffusion,
@@ -93,8 +94,21 @@ Securities and Exchange Commission (EDGAR, CIK 0000320193), as compiled at
 
 ## How to cite
 
-See [`CITATION.cff`](CITATION.cff). Please cite the paper; a DOI will be added here on
-publication.
+Please cite the paper (also in [`CITATION.cff`](CITATION.cff)):
+
+```bibtex
+@misc{bouhmady2026optimal,
+  title         = {Optimal Dynamic Pricing under Price Bounds and Market Penetration
+                   Constraints: A Bass Diffusion Approach},
+  author        = {Bouhmady, Achraf and Raissi, Nadia and Serhani, Mustapha},
+  year          = {2026},
+  eprint        = {2612.34464},
+  archivePrefix = {arXiv},
+  primaryClass  = {math.OC},
+  doi           = {10.48550/arXiv.2612.34464},
+  url           = {https://arxiv.org/abs/2612.34464}
+}
+```
 
 ## License
 

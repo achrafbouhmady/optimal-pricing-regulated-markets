@@ -5,7 +5,9 @@ authors:
   - family-names: Bouhmady
     given-names: Achraf
   - family-names: Raissi
+    given-names: Nadia
   - family-names: Serhani
+    given-names: Mustapha
 license: MIT
 repository-code: "https://github.com/achrafbouhmady/optimal-pricing-regulated-markets"
 preferred-citation:
@@ -15,5 +17,14 @@ preferred-citation:
     - family-names: Bouhmady
       given-names: Achraf
     - family-names: Raissi
+      given-names: Nadia
     - family-names: Serhani
-  notes: "Manuscript under review"
+      given-names: Mustapha
+  year: 2026
+  journal: "arXiv preprint arXiv:2612.34464"
+  identifiers:
+    - type: other
+      value: "arXiv:2612.34464"
+  doi: "10.48550/arXiv.2612.34464"
+  url: "https://arxiv.org/abs/2612.34464"
+  notes: "Preprint, arXiv:2612.34464 [math.OC]"
